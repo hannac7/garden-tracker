@@ -163,7 +163,7 @@ export default function Garden() {
         )}
       </div>
 
-      {/* Details Window */}
+      {/* Pland details Window */}
       <DetailsWindow open={!!activePlant} onClose={() => setActiveId(null)} title="Plant details">
         {activePlant && (
           <PlantForm initial={activePlant} onSubmit={updateActive} onDelete={deleteActive} />

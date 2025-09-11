@@ -26,7 +26,7 @@ export default function LandingPage(){
                   to="/map"
                   className="mt-4 self-start rounded-full px-4 py-2 bg-fern text-white text-sm shadow hover:opacity-90 focus-visible:outline focus-visible:outline-2"
                 >
-                  Get started
+                  Start planting!
                 </Link>
               </div>
             </div>
