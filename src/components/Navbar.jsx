@@ -14,7 +14,7 @@ export default function Navbar(){
     <header className="py-4">
       <div className="max-w-5xl mx-auto px-4 flex items-center justify-between">
         <Link to="/" className="font-semibold tracking-tight text-xl">
-          Garden tracker
+          Garden tracker.
         </Link>
         <nav className="space-x-6 text-sm">
           <NavItem to="/">About</NavItem>

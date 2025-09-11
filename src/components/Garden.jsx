@@ -1,127 +1,174 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react'
-import useLocalStorage from '../hooks/useLocalStorage.js'
-import { uid } from '../utils/id.js'
-import Modal from './Modal.jsx'
-import PlantForm from './PlantForm.jsx'
-import PlantMarker from './PlantMarker.jsx'
+import React, { useRef, useState, useEffect } from 'react'
+import useLocalStorage from '../hooks/useLocalStorage'
+import PlantMarker from './PlantMarker'
+import DetailsWindow from './DetailsWindow'
+import PlantForm from './PlantForm'
 
-export default function Garden(){
+const clamp = (v) => Math.min(1, Math.max(0, v))
+
+export default function Garden() {
   const containerRef = useRef(null)
   const [plants, setPlants] = useLocalStorage('garden:plants', [])
   const [activeId, setActiveId] = useState(null)
-  const activePlant = useMemo(()=> plants.find(p=>p.id===activeId), [plants, activeId])
+  const [hoveredId, setHoveredId] = useState(null)
+  const dragRef = useRef({ activeId: null, startX: 0, startY: 0, rect: null, moved: false })
 
-
-  const handleMove = useCallback((id) => (dx, dy) => {
-    const el = containerRef.current
-    if(!el) return
-    const rect = el.getBoundingClientRect()
-    setPlants(ps => ps.map(p => {
-      if(p.id !== id) return p
-      const nx = p.xPct + dx / rect.width
-      const ny = p.yPct + dy / rect.height
-      return { ...p, xPct: Math.min(1, Math.max(0, nx)), yPct: Math.min(1, Math.max(0, ny)) }
-    }))
-  }, [setPlants])
-
-  function handleContainerClick(e){
-    if(e.target !== e.currentTarget) return
-    const rect = e.currentTarget.getBoundingClientRect()
-    const xPct = (e.clientX - rect.left) / rect.width
-    const yPct = (e.clientY - rect.top) / rect.height
-    const np = {
-      id: uid(),
-      xPct, yPct,
-      name:'',
-      species:'',
-      waterSchedule:'',
-      sunlight:'',
-      soil:'',
-      bloomTime:'',
+  useEffect(() => {
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('pointerup', onPointerUp)
     }
-    setPlants(prev => [...prev, np])
-    setActiveId(np.id)
+  }, [])
+
+  function generateId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2)
   }
 
-  function updateActive(data){
-    setPlants(ps => ps.map(p => p.id===activeId ? {...p, ...data} : p))
+  function handleContainerClick(e) {
+    if (!containerRef.current) return
+    if (e.target !== containerRef.current) return
+    const rect = containerRef.current.getBoundingClientRect()
+    const xPct = clamp((e.clientX - rect.left) / rect.width)
+    const yPct = clamp((e.clientY - rect.top) / rect.height)
+    const newPlant = {
+      id: generateId(),
+      xPct,
+      yPct,
+      name: '',
+      scientificName: '',
+      waterSchedule: '',
+      sunlight: '',
+      soil: '',
+      bloomTime: '',
+    }
+    setPlants((p) => [...p, newPlant])
+    setActiveId(newPlant.id)
+  }
+
+  function onStartDrag(id, e) {
+    e.preventDefault()
+    e.stopPropagation()
+    const rect = containerRef.current.getBoundingClientRect()
+    dragRef.current = {
+      activeId: id,
+      startX: e.clientX,
+      startY: e.clientY,
+      rect,
+      moved: false,
+    }
+    window.addEventListener('pointermove', onPointerMove)
+    window.addEventListener('pointerup', onPointerUp)
+  }
+
+  function onPointerMove(e) {
+    const dr = dragRef.current
+    if (!dr || !dr.activeId) return
+    dr.moved = true
+    const rect = dr.rect || containerRef.current.getBoundingClientRect()
+    const xPct = clamp((e.clientX - rect.left) / rect.width)
+    const yPct = clamp((e.clientY - rect.top) / rect.height)
+    setPlants((ps) => ps.map((p) => (p.id === dr.activeId ? { ...p, xPct, yPct } : p)))
+  }
+
+  function onPointerUp(e) {
+    const dr = dragRef.current
+    if (!dr || !dr.activeId) return
+    const moved = !!dr.moved
+    const id = dr.activeId
+    window.removeEventListener('pointermove', onPointerMove)
+    window.removeEventListener('pointerup', onPointerUp)
+    dragRef.current = { activeId: null, startX: 0, startY: 0, rect: null, moved: false }
+    if (!moved) {
+      setActiveId(id)
+    }
+  }
+
+  function updateActive(data) {
+    setPlants((ps) => ps.map((p) => (p.id === activeId ? { ...p, ...data } : p)))
     setActiveId(null)
   }
 
-  function deleteActive(){
-    setPlants(ps => ps.filter(p => p.id !== activeId))
+  function deleteActive() {
+    setPlants((ps) => ps.filter((p) => p.id !== activeId))
     setActiveId(null)
   }
+
+  const activePlant = plants.find((p) => p.id === activeId) || null
 
   return (
     <div className="max-w-6xl mx-auto px-4 pb-10">
       <div className="flex items-center justify-between py-4">
-        <h1 className="text-2xl font-semibold">Your garden map</h1>
-        <a href="/garden-placeholder.png" target="_blank" rel="noreferrer" className="text-sm underline text-slate-600">
-          Use a custom image later
-        </a>
+        <h1 className="text-2xl font-semibold">Your garden map.</h1>
       </div>
 
+      {/* Garden Map */}
       <div
         ref={containerRef}
         onClick={handleContainerClick}
-        className="relative w-full aspect-[16/10] bg-[url('/garden-placeholder.png')] bg-cover bg-center rounded-2xl shadow-inner border overflow-hidden"
+        className="relative w-full aspect-[16/10] bg-[url('/hero.jpg')] bg-cover bg-center rounded-2xl shadow-inner border overflow-hidden"
       >
-      
-        {plants.length === 0 && (
-          <div className="absolute inset-0 grid place-items-center pointer-events-none">
-            <div className="bg-white/80 rounded-xl px-4 py-2 text-sm shadow">
-              Click anywhere to add your first plant
-            </div>
-          </div>
-        )}
-
-        {plants.map(p => (
+        {plants.map((p) => (
           <PlantMarker
             key={p.id}
             plant={p}
-            onMove={handleMove(p.id)}
-            onClick={() => setActiveId(p.id)}
+            onStartDrag={onStartDrag}
+            isHovered={hoveredId === p.id}
           />
         ))}
+
+        {plants.length === 0 && (
+          <div className="absolute inset-0 grid place-items-center pointer-events-none">
+            <div className="bg-white/80 rounded-xl px-4 py-2 text-sm shadow">
+              No plants added yet. Click anywhere to start planting!
+            </div>
+          </div>
+        )}
       </div>
 
-      <div className="mt-6 grid lg:grid-cols-2 gap-4">
-        <div className="rounded-xl border p-4 bg-white/70">
-          <h2 className="font-semibold mb-2">All plants ({plants.length})</h2>
-          <ul className="text-sm max-h-64 overflow-auto space-y-2">
-            {plants.map(p => (
-              <li key={p.id} className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="font-medium">{p.name || 'Unnamed'}</div>
-                  <div className="text-slate-600">{p.species}</div>
+      {/* Plant List */}
+      <div className="mt-8">
+        <h2 className="text-xl font-semibold mb-4">Plants in your garden.</h2>
+        {plants.length === 0 ? (
+          <p className="text-sm text-slate-600">No plants added yet.</p>
+        ) : (
+          <ul className="space-y-2">
+            {plants.map((plant) => (
+              <li
+                key={plant.id}
+                onClick={() => setActiveId(plant.id)}
+                onMouseEnter={() => setHoveredId(plant.id)}
+                onMouseLeave={() => setHoveredId(null)}
+                className={`flex justify-between items-center p-2 border rounded-lg cursor-pointer ${
+                  hoveredId === plant.id ? 'bg-fern/20' : 'hover:bg-fern/10'
+                }`}
+              >
+                <span>{plant.name || 'Unnamed Plant'}</span>
+                <div className="flex gap-2">
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setActiveId(plant.id) }}
+                    className="text-sm text-blue-600 hover:underline"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setPlants((ps) => ps.filter((p) => p.id !== plant.id)) }}
+                    className="text-sm text-red-600 hover:underline"
+                  >
+                    Delete
+                  </button>
                 </div>
-                <button onClick={() => setActiveId(p.id)} className="rounded px-2 py-1 text-sm border hover:bg-slate-50">
-                  Edit
-                </button>
               </li>
             ))}
           </ul>
-        </div>
-
-        <div className="rounded-xl border p-4 bg-white/70">
-          <h2 className="font-semibold mb-2">Tips</h2>
-          <p className="text-sm text-slate-700">
-            Drag plant icons to reposition them. Click a plant to edit its details.
-            Your data is saved locally in your browser (no account needed).
-          </p>
-        </div>
+        )}
       </div>
 
-      <Modal open={!!activeId} onClose={() => setActiveId(null)} title="Plant details">
+      {/* Details Window */}
+      <DetailsWindow open={!!activePlant} onClose={() => setActiveId(null)} title="Plant details">
         {activePlant && (
-          <PlantForm
-            initial={activePlant}
-            onSubmit={updateActive}
-            onDelete={deleteActive}
-          />
+          <PlantForm initial={activePlant} onSubmit={updateActive} onDelete={deleteActive} />
         )}
-      </Modal>
+      </DetailsWindow>
     </div>
   )
 }
