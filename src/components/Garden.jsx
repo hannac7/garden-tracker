@@ -161,14 +161,23 @@ export default function Garden() {
             ))}
           </ul>
         )}
+        
       </div>
 
-      {/* Pland details Window */}
+<div className="grid grid-cols-8">
+            {[...'abcdefgh'].map((_,i)=>(
+              <div key={i} className={"h-10 " + (i%2===0 ? "bg-sky" : "bg-fern")}></div>
+            ))}
+          </div>
+          
+      {/* Plant details pop up window */}
       <DetailsWindow open={!!activePlant} onClose={() => setActiveId(null)} title="Plant details">
         {activePlant && (
           <PlantForm initial={activePlant} onSubmit={updateActive} onDelete={deleteActive} />
         )}
       </DetailsWindow>
     </div>
+
+    
   )
 }
