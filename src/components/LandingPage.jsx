@@ -53,15 +53,7 @@ export default function LandingPage(){
 
           <hr className="my-10 border-slate-300" />
 
-          <p className="text-lg">A digital map and library of your garden.</p>
-
-          <div className="mt-6 rounded-2xl overflow-hidden shadow">
-            <img
-              src="/garden-placeholder.png"
-              alt="Garden placeholder"
-              className="w-full h-64 object-cover"
-            />
-          </div>
+          <p className="text-lg flex items-center">A digital map and library of your garden.</p>
 
           <div className="py-10 grid place-items-center">
             <div className="flex items-center gap-4">
