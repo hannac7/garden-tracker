@@ -3,6 +3,8 @@ import useLocalStorage from '../hooks/useLocalStorage'
 import PlantMarker from './PlantMarker'
 import DetailsWindow from './DetailsWindow'
 import PlantForm from './PlantForm'
+import { Undo2 } from 'lucide-react'
+
 
 const clamp = (v) => Math.min(1, Math.max(0, v))
 
@@ -12,6 +14,12 @@ export default function Garden() {
   const [activeId, setActiveId] = useState(null)
   const [hoveredId, setHoveredId] = useState(null)
   const dragRef = useRef({ activeId: null, startX: 0, startY: 0, rect: null, moved: false })
+
+    // Draw mode + scribbles for mapping your own garden (am storing in localStorage)
+  const [scribbles, setScribbles] = useLocalStorage('garden:scribbles', [])
+  const [currentStroke, setCurrentStroke] = useState(null)
+  const [drawMode, setDrawMode] = useState(false)
+
 
   useEffect(() => {
     return () => {
@@ -25,6 +33,7 @@ export default function Garden() {
   }
 
   function handleContainerClick(e) {
+    if (drawMode) return
     if (!containerRef.current) return
     if (e.target !== containerRef.current) return
     const rect = containerRef.current.getBoundingClientRect()
@@ -93,20 +102,129 @@ export default function Garden() {
     setActiveId(null)
   }
 
+    function deleteActive() {
+    setPlants((ps) => ps.filter((p) => p.id !== activeId))
+    setActiveId(null)
+  }
+
+  
+  // logic for scribbles and drawing map woooo 
+  function startStroke(e) {
+    if (!drawMode || !containerRef.current) return
+    e.preventDefault()
+    const rect = containerRef.current.getBoundingClientRect()
+    const x = (e.clientX - rect.left) / rect.width
+    const y = (e.clientY - rect.top) / rect.height
+    setCurrentStroke([{ x, y }])
+  }
+
+  function moveStroke(e) {
+    if (!drawMode || !currentStroke) return
+    const rect = containerRef.current.getBoundingClientRect()
+    const x = (e.clientX - rect.left) / rect.width
+    const y = (e.clientY - rect.top) / rect.height
+    setCurrentStroke((s) => [...s, { x, y }])
+  }
+
+  function endStroke() {
+    if (currentStroke && currentStroke.length > 1) {
+      setScribbles((sc) => [...sc, currentStroke])
+    }
+    setCurrentStroke(null)
+  }
+
+  function undoLastStroke() {
+    setScribbles((s) => s.slice(0, -1))
+  }
+
+
+  function clearScribbles() {
+    setScribbles([])
+  }
+
+
   const activePlant = plants.find((p) => p.id === activeId) || null
 
   return (
     <div className="max-w-6xl mx-auto px-4 pb-10">
       <div className="flex items-center justify-between py-4">
         <h1 className="text-2xl font-semibold">Your garden map.</h1>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setDrawMode(!drawMode)}
+            className={`px-3 py-1 rounded-lg text-sm border ${
+              drawMode ? 'bg-sky text-plum hover:bg-sky-500' : 'bg-fern text-white hover:bg-fern/80'
+            }`}
+          >
+            {drawMode ? 'Exit Draw Mode' : 'Draw Garden'}
+          </button>
+          <button
+            onClick={undoLastStroke}
+            disabled={scribbles.length === 0}
+            className={`px-3 py-1 rounded-lg text-sm font-medium ${
+              scribbles.length === 0
+              ? 'bg-fern/40 text-white cursor-not-allowed'
+              : 'bg-fern text-white hover:bg-fern/80'
+              }`}
+          >
+            <Undo2 className='w-4 h-4' />
+          </button>
+
+          <button
+            onClick={clearScribbles}
+            disabled={scribbles.length === 0}
+            className={`px-3 py-1 rounded-lg text-sm font-medium ${
+              scribbles.length === 0
+              ? 'bg-fern/40 text-white cursor-not-allowed'
+              : 'bg-fern text-white hover:bg-fern/80'
+            }`}
+          >
+            Clear Sketch
+          </button>
+        </div>
       </div>
 
       {/* Garden Map */}
       <div
         ref={containerRef}
         onClick={handleContainerClick}
+        onMouseDown={startStroke}
+        onMouseMove={moveStroke}
+        onMouseUp={endStroke}
         className="relative w-full aspect-[16/10] bg-[url('/hero.jpg')] bg-cover bg-center rounded-2xl shadow-inner border overflow-hidden"
       >
+
+       {/*  Scribbles overlay where you sketch maaaap */}
+        <svg 
+          className="absolute inset-0 w-full h-full pointer-events-none"
+          viewBox='0 0 100 100'
+          preserveAspectRatio='none'>
+          {scribbles.map((stroke, i) => (
+            <path
+              key={i}
+              d={stroke
+                .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x * 100},${p.y * 100}`)
+                .join(' ')}
+              stroke="black"
+              strokeWidth="1.5"
+              vectorEffect="non-scaling-stroke"
+              strokeLinecap='round'
+              strokeLinejoin='round'
+              fill="none"
+            />
+          ))}
+          {currentStroke && (
+            <path
+              d={currentStroke
+                .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x * 100},${p.y * 100}`)
+                .join(' ')}
+              stroke="black"
+              strokeWidth="2"
+              fill="none"
+            />
+          )}
+        </svg>
+
         {plants.map((p) => (
           <PlantMarker
             key={p.id}
