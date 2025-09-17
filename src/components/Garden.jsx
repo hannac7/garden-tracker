@@ -3,7 +3,7 @@ import useLocalStorage from '../hooks/useLocalStorage'
 import PlantMarker from './PlantMarker'
 import DetailsWindow from './DetailsWindow'
 import PlantForm from './PlantForm'
-import { Undo2 } from 'lucide-react'
+import { Trash2, Undo2 } from 'lucide-react'
 
 
 const clamp = (v) => Math.min(1, Math.max(0, v))
@@ -179,7 +179,7 @@ export default function Garden() {
               : 'bg-fern text-white hover:bg-fern/80'
             }`}
           >
-            Clear Sketch
+            <Trash2 className='w-4 h-4' />
           </button>
         </div>
       </div>
