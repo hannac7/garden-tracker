@@ -16,7 +16,7 @@ export default function Navbar(){
         <Link to="/" className="font-semibold tracking-tight text-xl">
           Garden tracker.
         </Link>
-        <nav className="space-x-6 text-sm">
+        <nav className="space-x-6 text-m">
           <NavItem to="/">About</NavItem>
           <NavItem to="/">Contact</NavItem>
           <NavItem to="/">Log in</NavItem>
