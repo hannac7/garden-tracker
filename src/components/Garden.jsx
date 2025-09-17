@@ -191,7 +191,7 @@ export default function Garden() {
         onMouseDown={startStroke}
         onMouseMove={moveStroke}
         onMouseUp={endStroke}
-        className="relative w-full aspect-[16/10] bg-[url('/hero.jpg')] bg-cover bg-center rounded-2xl shadow-inner border overflow-hidden"
+        className="relative w-full aspect-[16/10] bg-fern/30 rounded-2xl shadow-inner border overflow-hidden"
       >
 
        {/*  Scribbles overlay where you sketch maaaap */}
@@ -244,8 +244,8 @@ export default function Garden() {
       </div>
 
       {/* Plant List */}
-      <div className="mt-8">
-        <h2 className="text-xl font-semibold mb-4">Plants in your garden.</h2>
+      <div className="mt-8 bg-sky/20 rounded-2x1 shadow-inner border overflow-hidden p-4">
+        <h2 className="text-xl font-semibold mb-4 text-fern">Plants in your garden.</h2>
         {plants.length === 0 ? (
           <p className="text-sm text-slate-600">No plants added yet.</p>
         ) : (
