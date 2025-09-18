@@ -282,6 +282,13 @@ export default function Garden() {
         
       </div>
 
+          <div className="py-10 flex justify-end">
+            <div className="flex items-center gap-4">
+              <img src="/garden-tracker-logo.svg" alt="Footer logo" className="w-10 h-10" />
+              <div className="text-2xl font-semibold text-plum">Garden tracker.</div>
+            </div>
+          </div>
+
 <div className="grid grid-cols-8">
             {[...'abcdefgh'].map((_,i)=>(
               <div key={i} className={"h-10 " + (i%2===0 ? "bg-sky" : "bg-fern")}></div>
