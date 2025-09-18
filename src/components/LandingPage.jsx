@@ -8,7 +8,7 @@ export default function LandingPage(){
       {/* hero */}
       <section className="relative py-10">
         <div className="max-w-5xl mx-auto px-4">
-          <div className="relative flex items-center">
+          <div className="relative flex items-center gap-8">
 
             <img
               src="/garden-tracker-logo.svg"
@@ -18,13 +18,13 @@ export default function LandingPage(){
 
 
             <div className="relative -ml-10">
-              <div className="bg-slatey/40 rounded-[48%] px-8 py-8 w-[380px] h-[160px] flex flex-col justify-center">
-                <h1 className="text-3xl font-semibold tracking-tight text-plum">
+              <div className="bg-slatey/40 rounded-[48%] inline-flex flex-col justify-center items-center text-center px-12 py-10">
+                <h1 className="text-3xl font-semibold tracking-tight text-plum mb-4">
                   Garden tracker.
                 </h1>
                 <Link
                   to="/map"
-                  className="mt-4 self-start rounded-full px-4 py-2 bg-fern text-white text-sm shadow hover:opacity-90 focus-visible:outline focus-visible:outline-2"
+                  className="rounded-full px-5 py-2 bg-fern text-white text-sm shadow hover:opacity-90 focus-visible:outline focus-visible:outline-2"
                 >
                   Start planting!
                 </Link>
@@ -53,9 +53,11 @@ export default function LandingPage(){
 
           <hr className="my-10 border-slate-300" />
 
-          <p className="text-lg flex items-center">A digital map and library of your garden.</p>
+          <p className="text-lg text-center">A digital map and library of your garden.</p>
 
-          <div className="py-10 grid place-items-center">
+          <hr className="my-10 border-slate-300" />
+
+          <div className="py-10 flex justify-end">
             <div className="flex items-center gap-4">
               <img src="/garden-tracker-logo.svg" alt="Footer logo" className="w-10 h-10" />
               <div className="text-2xl font-semibold text-plum">Garden tracker.</div>
