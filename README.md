@@ -1,5 +1,7 @@
 # Garden tracker.
 
+Garden Tracker is a digital map and library of your garden. You can sketch your garden and add all of the plants you have in your garden.
+
 ## Quick start
 ```bash
 npm install
