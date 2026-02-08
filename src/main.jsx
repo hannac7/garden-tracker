@@ -6,21 +6,16 @@ import App from './App.jsx'
 import LandingPage from './components/LandingPage.jsx'
 import Garden from './components/Garden.jsx'
 
-const router = createBrowserRouter(
-  [
-    {
-      path: '/',
-      element: <App />,
-      children: [
-        { index: true, element: <LandingPage /> },
-        { path: 'map', element: <Garden /> },
-      ]
-    }
-  ],
+const router = createBrowserRouter([
   {
-    basename: import.meta.env.BASE_URL,
+    path: '/',
+    element: <App />,
+    children: [
+      { index: true, element: <LandingPage /> },
+      { path: 'map', element: <Garden /> },
+    ]
   }
-)
+])
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
